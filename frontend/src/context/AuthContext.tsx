@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import api from '@/lib/api'
+import { clearRoleCookies } from "@/lib/roleCookie"
 
 type User = { id?: string | number; name?: string | null; email?: string | null; role?: string } | null
 
@@ -58,6 +59,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       await api.post('/auth/logout')
     } catch (e) {}
+    clearRoleCookies()
     setUser(null)
     router.push('/login')
   }
