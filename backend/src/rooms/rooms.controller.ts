@@ -13,9 +13,9 @@ import {
 import { RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { RoomStatus } from './schema/room.schema';
-import { RolesGuard } from 'src/auth/guards/roles.guard';
-import { AccessTokenGuard } from 'src/auth/guards/access-token.guard';
-import { Roles } from 'src/auth/decorators/roles.decorator';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { AccessTokenGuard } from '../auth/guards/access-token.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 @Controller('rooms')
 export class RoomsController {
