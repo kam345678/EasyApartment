@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { v2 as cloudinary } from 'cloudinary';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class UploadService {
@@ -18,7 +18,7 @@ export class UploadService {
       throw new BadRequestException('File size must not exceed 5MB');
     }
 
-    const uniqueFileName = uuidv4();
+    const uniqueFileName = randomUUID();
     return new Promise((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
