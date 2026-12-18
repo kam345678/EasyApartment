@@ -1,3 +1,4 @@
+import { clearRoleCookies } from "./roleCookie";
 import api from '@/lib/api'
 
 async function refreshAccessToken() {
@@ -22,6 +23,7 @@ async function refreshAccessToken() {
   } catch (error) {
     // refresh token หมดอายุ → logout
     localStorage.removeItem("accessToken");
+    clearRoleCookies();
     localStorage.removeItem("refreshToken");
     throw new Error("Refresh failed - logged out");
   }

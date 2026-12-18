@@ -3,6 +3,7 @@
 import Image from "next/image"
 import { useState, ChangeEvent, FormEvent } from "react"
 import { signIn } from "@/lib/api";
+import { setRoleCookie } from "@/lib/roleCookie";
 
 export default function Home() {
   const [mode, setMode] = useState<"login"| "forgot">("login")
@@ -33,6 +34,7 @@ export default function Home() {
 
       localStorage.setItem("accessToken", data.access_token);
       localStorage.setItem("refreshToken", data.refresh_token);
+      setRoleCookie(data.user.role, data.access_token);
 
       if (data.user.role === "admin") {
         window.location.href = "/admin";

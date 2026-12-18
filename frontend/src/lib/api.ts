@@ -1,5 +1,6 @@
 import { AxiosError } from "axios";
 import axios from "axios";
+import { clearRoleCookies } from "./roleCookie";
 
 let isRefreshing = false;
 
@@ -37,6 +38,7 @@ api.interceptors.response.use(
       if (originalRequest.url?.includes("/auth/refresh")) {
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
+        clearRoleCookies();
         window.location.href = "/login";
         return Promise.reject(error);
       }
@@ -78,6 +80,7 @@ api.interceptors.response.use(
         isRefreshing = false;
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
+        clearRoleCookies();
         window.location.href = "/login";
         return Promise.reject(refreshError);
       }
@@ -111,6 +114,7 @@ export async function logout() {
   } finally {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
+    clearRoleCookies();
   }
 }
 
