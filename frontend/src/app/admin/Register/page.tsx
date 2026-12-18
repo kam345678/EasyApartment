@@ -31,8 +31,7 @@ export default function RegisterTenantPage() {
   const [alertType, setAlertType] = useState<"success" | "error" | "info">("info")
   const [alertMessage, setAlertMessage] = useState("")
 
-  // ✅ ตั้งค่าพอร์ตให้ตรงกับ Backend
-  const BACKEND_URL = "http://localhost:3000/api/v1";
+  const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api/v1";
 
   useEffect(() => {
     const fetchRooms = async () => {
