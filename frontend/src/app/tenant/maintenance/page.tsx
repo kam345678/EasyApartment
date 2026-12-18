@@ -138,7 +138,7 @@ export default function MaintenancePage() {
             </label>
 
             <div className="flex gap-3">
-              {(["high", "medium", "low"] as const).map((level) => (
+              {(["urgent", "high", "medium"] as const).map((level) => (
                 <button
                   key={level}
                   type="button"

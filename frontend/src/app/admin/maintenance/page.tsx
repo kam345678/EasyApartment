@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react"
 import ModalAlert from "@/components/ModalAlert"
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api/v1";
+
 interface MaintenanceItem {
   id: string
   tenant: string
@@ -68,7 +70,7 @@ export default function AdminMaintenancePage() {
     try {
       const token = localStorage.getItem("accessToken")
 
-      const res = await fetch("http://localhost:3000/api/v1/maintenance", {
+      const res = await fetch(`${API_URL}/maintenance`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -104,7 +106,7 @@ export default function AdminMaintenancePage() {
       const token = localStorage.getItem("accessToken")
 
       const res = await fetch(
-        `http://localhost:3000/api/v1/maintenance/${id}/status`,
+        `${API_URL}/maintenance/${id}/status`,
         {
           method: "PATCH",
           headers: {
@@ -147,7 +149,7 @@ export default function AdminMaintenancePage() {
         const token = localStorage.getItem("accessToken")
 
         const res = await fetch(
-          `http://localhost:3000/api/v1/maintenance/${id}`,
+          `${API_URL}/maintenance/${id}`,
           {
             method: "DELETE",
             headers: {
