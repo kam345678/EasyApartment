@@ -4,6 +4,7 @@ import * as argon2 from 'argon2';
 
 import {
   BadRequestException,
+  ForbiddenException,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { User, UserDocument, UserRole } from './schemas/user.schema';
 import { UploadService } from '../upload/upload.service';
 
 import { CreateUserByAdminDto } from './dto/user.dto';
+import { isDemoEmail } from '../common/demo-accounts';
 
 @Injectable()
 export class UsersService {
@@ -128,6 +130,10 @@ export class UsersService {
     const user = await this.userModel.findById(userId).select('+passwordHash');
 
     if (!user) throw new NotFoundException();
+
+    if (isDemoEmail(user.email)) {
+      throw new ForbiddenException('บัญชีทดลองไม่สามารถเปลี่ยนรหัสผ่านได้');
+    }
 
     const matches = await argon2.verify(user.passwordHash, oldPassword);
 

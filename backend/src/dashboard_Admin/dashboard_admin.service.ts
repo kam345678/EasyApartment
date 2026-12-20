@@ -39,7 +39,7 @@ export class DashboardAdminService {
 
       // 3. นับงานซ่อม (เช็คคำสะกด in-progress หรือ in_progress)
       const pendingMaintenance = await this.maintenanceModel.countDocuments({
-        status: { $in: ['pending', 'in-progress'] },
+        status: { $in: ['pending', 'in_progress', 'in-progress'] },
       });
 
       // 4. ดึง Invoice ล่าสุด 5 รายการ
@@ -106,7 +106,10 @@ export class DashboardAdminService {
           id: inv._id,
           invoiceNo:
             inv.invoiceNumber || `#INV-${inv._id.toString().slice(-4)}`,
-          tenant: inv.tenantId?.fullName || 'ไม่ระบุชื่อ',
+          tenant:
+            inv.tenantId?.profile?.fullName ||
+            inv.tenantId?.fullName ||
+            'ไม่ระบุชื่อ',
           amount: `฿${inv.amounts?.grandTotal?.toLocaleString() || 0}`,
           status: inv.payment?.status,
         })),

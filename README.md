@@ -224,3 +224,24 @@ Change backend PORT in `.env`
 # 👨‍💻 Contributors
 
 EasyProperty Team
+---
+
+# 🧪 Demo Accounts & Sample Data
+
+หน้า login มีปุ่ม **ทดลองใช้งานระบบ** ให้ผู้เยี่ยมชมเข้าใช้ได้ทันที
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `demo.admin@easyapartment.app` | `Demo1234` |
+| Tenant | `demo.tenant@easyapartment.app` | `Demo1234` |
+
+สร้างบัญชีทดลองและข้อมูลตัวอย่าง (ห้อง 18 ห้อง, ผู้เช่า 8 คน, สัญญา, บิลย้อนหลัง, งานซ่อม):
+
+```bash
+cd backend
+npm run seed:demo        # ใช้ MONGO_URI จาก backend/.env
+```
+
+- รันซ้ำได้ทุกเมื่อเพื่อ **รีเซ็ต** ข้อมูลทดลองกลับเป็นค่าเริ่มต้น
+- จะลบผู้ใช้ทุกคนที่อีเมลลงท้ายด้วย `@easyapartment.app` และห้องเลข 101–106, 201–206, 301–306 (รวมสัญญา/บิล/งานซ่อมของห้องเหล่านั้น) แล้วสร้างใหม่
+- บัญชีทดลองเปลี่ยนรหัสผ่านไม่ได้ เพื่อไม่ให้ผู้เยี่ยมชมล็อกคนอื่นออก

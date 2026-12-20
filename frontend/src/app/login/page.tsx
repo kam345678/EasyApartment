@@ -4,18 +4,32 @@ import Image from "next/image"
 import { useState, ChangeEvent, FormEvent } from "react"
 import { signIn } from "@/lib/api";
 import { setRoleCookie } from "@/lib/roleCookie";
+import { DEMO_ACCOUNTS } from "@/lib/demoAccounts";
 
 export default function Home() {
   const [mode, setMode] = useState<"login"| "forgot">("login")
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   async function handleLogin(e?: FormEvent) {
     if (e) e.preventDefault();
+    await loginWith(email, password);
+  }
+
+  async function loginAsDemo(account: (typeof DEMO_ACCOUNTS)[number]) {
+    setEmail(account.email);
+    setPassword(account.password);
+    await loginWith(account.email, account.password);
+  }
+
+  async function loginWith(loginEmail: string, loginPassword: string) {
+    if (loading) return;
     setError(null);
+    setLoading(true);
     try {
-      const data = await signIn(email, password);
+      const data = await signIn(loginEmail, loginPassword);
       console.log("Login response:", data);
 
       // ถ้า backend ส่ง error กลับมา
@@ -23,12 +37,14 @@ export default function Home() {
         setError(
           Array.isArray(data.error) ? data.error[0] : data.error
         );
+        setLoading(false);
         return;
       }
 
       // กันกรณี structure ไม่ถูกต้อง
       if (!data?.access_token || !data?.user) {
         setError("Login response ไม่ถูกต้อง");
+        setLoading(false);
         return;
       }
 
@@ -45,6 +61,7 @@ export default function Home() {
     } catch (err:any) {
       console.error("ERROR:", err);
       setError(err?.message || "Login failed");
+      setLoading(false);
     }
   }
   return (
@@ -79,8 +96,8 @@ export default function Home() {
                   </p>
 
                   <form className="space-y-5" onSubmit={handleLogin}>
-                    <Input placeholder="Email" onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} />
-                    <Input placeholder="Password" type="password" onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} />
+                    <Input placeholder="Email" value={email} onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} />
+                    <Input placeholder="Password" type="password" value={password} onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} />
                     {error && (
                       <p className="text-red-500 text-sm text-left -mt-2">
                         {error}
@@ -101,8 +118,37 @@ export default function Home() {
                       </button>
                     </div>
 
-                    <Button text="Confirm" />
+                    <Button text={loading ? "กำลังเข้าสู่ระบบ..." : "Confirm"} disabled={loading} />
                   </form>
+
+                  {/* DEMO ACCOUNTS */}
+                  <div className="mt-8 rounded-2xl border border-blue-100 bg-blue-50/60 p-5 text-left">
+                    <p className="text-sm font-bold text-slate-800">ทดลองใช้งานระบบ</p>
+                    <p className="text-xs text-slate-500 mt-1 mb-4">
+                      กดเพื่อเข้าสู่ระบบด้วยบัญชีทดลอง (รหัสผ่าน {DEMO_ACCOUNTS[0].password})
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      {DEMO_ACCOUNTS.map((account) => (
+                        <button
+                          key={account.role}
+                          type="button"
+                          disabled={loading}
+                          onClick={() => loginAsDemo(account)}
+                          className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-all hover:border-blue-400 hover:shadow-md active:scale-[0.98] disabled:opacity-60"
+                        >
+                          <span className="block text-sm font-bold text-slate-900">
+                            เข้าใช้เป็น{account.label}
+                          </span>
+                          <span className="block text-xs text-slate-500 mt-0.5">
+                            {account.description}
+                          </span>
+                          <span className="block text-[11px] text-blue-600 mt-2 break-all">
+                            {account.email}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -157,23 +203,25 @@ export default function Home() {
 
 /* Reusable Components */
 
-function Input({ placeholder, type = "text", onChange }: { placeholder: string; type?: string; onChange?: (e: ChangeEvent<HTMLInputElement>) => void }) {
+function Input({ placeholder, type = "text", value, onChange }: { placeholder: string; type?: string; value?: string; onChange?: (e: ChangeEvent<HTMLInputElement>) => void }) {
   return (
     <input
       type={type}
       placeholder={placeholder}
+      value={value}
       onChange={onChange}
       className="w-full rounded-xl border border-slate-200 px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white"
     />
   )
 }
 
-function Button({ text, onClick }: { text: string; onClick?: () => void }) {
+function Button({ text, onClick, disabled }: { text: string; onClick?: () => void; disabled?: boolean }) {
   return (
     <button
       type="submit"
       onClick={onClick}
-      className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white py-3.5 font-bold transition-all shadow-lg shadow-slate-200"
+      disabled={disabled}
+      className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white py-3.5 font-bold transition-all shadow-lg shadow-slate-200 disabled:opacity-60"
     >
       {text}
     </button>
